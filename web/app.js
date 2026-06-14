@@ -8,11 +8,15 @@ const unavailableCount = document.querySelector("#unavailableCount");
 const importSeedButton = document.querySelector("#importSeedButton");
 const snapshotButton = document.querySelector("#snapshotButton");
 const snapshotDialog = document.querySelector("#snapshotDialog");
+const snapshotMeta = document.querySelector("#snapshotMeta");
 const snapshotText = document.querySelector("#snapshotText");
+const copySnapshotButton = document.querySelector("#copySnapshotButton");
+const downloadSnapshotButton = document.querySelector("#downloadSnapshotButton");
 const toast = document.querySelector("#toast");
 
 let ingredients = [];
 let searchTimer = null;
+let currentSnapshot = null;
 
 async function api(path, options = {}) {
   const response = await fetch(path, {
@@ -197,11 +201,37 @@ importSeedButton.addEventListener("click", async () => {
 snapshotButton.addEventListener("click", async () => {
   try {
     const snapshot = await api("/api/planning-snapshot");
+    currentSnapshot = snapshot;
+    snapshotMeta.textContent = `${snapshot.available.length} available, ${snapshot.unavailable.length} not available`;
     snapshotText.value = snapshot.markdown;
     snapshotDialog.showModal();
   } catch (error) {
     showToast(error.message);
   }
+});
+
+copySnapshotButton.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(snapshotText.value);
+    showToast("Snapshot copied");
+  } catch (error) {
+    snapshotText.select();
+    showToast("Select and copy the snapshot text");
+  }
+});
+
+downloadSnapshotButton.addEventListener("click", () => {
+  if (!currentSnapshot) {
+    return;
+  }
+  const blob = new Blob([currentSnapshot.markdown], { type: "text/markdown" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = currentSnapshot.filename;
+  link.click();
+  URL.revokeObjectURL(url);
+  showToast("Snapshot downloaded");
 });
 
 loadIngredients().catch((error) => showToast(error.message));

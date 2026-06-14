@@ -59,13 +59,20 @@
     </main>
 
     <dialog id="snapshotDialog">
-      <form method="dialog">
-        <div class="dialog-header">
+      <div class="dialog-header">
+        <div>
           <h2>Planning Snapshot</h2>
-          <button value="close" aria-label="Close">x</button>
+          <p id="snapshotMeta"></p>
         </div>
-      </form>
+        <form method="dialog">
+          <button value="close" aria-label="Close">x</button>
+        </form>
+      </div>
       <textarea id="snapshotText" readonly></textarea>
+      <div class="dialog-actions">
+        <button id="copySnapshotButton" type="button" class="secondary">Copy markdown</button>
+        <button id="downloadSnapshotButton" type="button">Download markdown</button>
+      </div>
     </dialog>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>

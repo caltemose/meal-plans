@@ -232,8 +232,15 @@ dialog::backdrop {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
   padding: 14px 16px;
   border-bottom: 1px solid var(--line);
+}
+
+.dialog-header p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
 }
 
 .dialog-header button {
@@ -249,6 +256,14 @@ dialog::backdrop {
   resize: vertical;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 14px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--line);
 }
 
 .toast {
@@ -295,5 +310,10 @@ dialog::backdrop {
 
   table {
     min-width: 720px;
+  }
+
+  .dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr;
   }
 }

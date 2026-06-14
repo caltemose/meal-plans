@@ -42,6 +42,22 @@ Blank lines and lines starting with `#` are ignored.
 
 In the app, use the import button to add seed ingredients. Existing ingredient names are skipped.
 
+## Planning Snapshot
+
+Use `Planning snapshot` in the app to generate markdown from the current tracker.
+
+The snapshot includes:
+
+- ingredients currently available
+- ingredients not currently available
+- ingredient notes
+
+From the dialog you can copy the markdown into a planning conversation or download it as a dated `.md` file.
+
+## Meal Plans
+
+Use `meal-plans/TEMPLATE.md` as the starting format for weekly dinner plans.
+
 ## Data Files
 
 ```text

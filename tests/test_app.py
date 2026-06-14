@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from server.app import init_db, load_seed_names, connect
+from server.app import build_planning_snapshot, init_db, load_seed_names, connect
 
 
 class AppTests(unittest.TestCase):
@@ -27,6 +27,32 @@ class AppTests(unittest.TestCase):
                 encoding="utf-8",
             )
             self.assertEqual(load_seed_names(seed_path), ["jasmine rice", "green lentils"])
+
+    def test_planning_snapshot_groups_status_and_notes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "test.sqlite"
+            init_db(db_path)
+            with connect(db_path) as conn:
+                conn.executemany(
+                    """
+                    INSERT INTO ingredients (name, have, notes, created_at, updated_at)
+                    VALUES (?, ?, ?, '2026-06-14T00:00:00+00:00', '2026-06-14T00:00:00+00:00')
+                    """,
+                    [
+                        ("green lentils", 1, "Use soon"),
+                        ("chickpeas", 0, ""),
+                    ],
+                )
+                rows = conn.execute("SELECT * FROM ingredients ORDER BY name ASC").fetchall()
+
+            snapshot = build_planning_snapshot(rows)
+
+            self.assertEqual(snapshot["available"], ["green lentils"])
+            self.assertEqual(snapshot["unavailable"], ["chickpeas"])
+            self.assertIn("- green lentils", snapshot["markdown"])
+            self.assertIn("- chickpeas", snapshot["markdown"])
+            self.assertIn("- green lentils: Use soon", snapshot["markdown"])
+            self.assertTrue(snapshot["filename"].endswith("-ingredient-snapshot.md"))
 
 
 if __name__ == "__main__":

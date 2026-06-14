@@ -102,6 +102,34 @@ def load_seed_names(seed_path: Path) -> list[str]:
     return names
 
 
+def build_planning_snapshot(rows: list[sqlite3.Row]) -> dict:
+    available = [row["name"] for row in rows if row["have"]]
+    unavailable = [row["name"] for row in rows if not row["have"]]
+    notes = [f"- {row['name']}: {row['notes']}" for row in rows if row["notes"]]
+    generated_at = now_iso()
+    date_slug = generated_at[:10]
+    lines = [
+        "# Current Ingredients",
+        "",
+        f"Generated: {generated_at}",
+        "",
+        "## Available",
+        *(f"- {name}" for name in available),
+        "",
+        "## Not Currently Available",
+        *(f"- {name}" for name in unavailable),
+    ]
+    if notes:
+        lines.extend(["", "## Notes", *notes])
+    return {
+        "available": available,
+        "unavailable": unavailable,
+        "generatedAt": generated_at,
+        "filename": f"{date_slug}-ingredient-snapshot.md",
+        "markdown": "\n".join(lines).strip() + "\n",
+    }
+
+
 class MealPlanningHandler(BaseHTTPRequestHandler):
     db_path: Path
     seed_path: Path
@@ -296,27 +324,7 @@ class MealPlanningHandler(BaseHTTPRequestHandler):
     def handle_planning_snapshot(self) -> None:
         with connect(self.db_path) as conn:
             rows = conn.execute("SELECT * FROM ingredients ORDER BY name ASC").fetchall()
-        available = [row["name"] for row in rows if row["have"]]
-        unavailable = [row["name"] for row in rows if not row["have"]]
-        notes = [f"- {row['name']}: {row['notes']}" for row in rows if row["notes"]]
-        lines = [
-            "# Current Ingredients",
-            "",
-            "## Available",
-            *(f"- {name}" for name in available),
-            "",
-            "## Not Currently Available",
-            *(f"- {name}" for name in unavailable),
-        ]
-        if notes:
-            lines.extend(["", "## Notes", *notes])
-        self.send_json(
-            {
-                "available": available,
-                "unavailable": unavailable,
-                "markdown": "\n".join(lines).strip() + "\n",
-            }
-        )
+        self.send_json(build_planning_snapshot(rows))
 
     def serve_static(self, path: str) -> None:
         if path in {"", "/"}:
