@@ -1,0 +1,59 @@
+# Add one ingredient per line.
+# Blank lines and comments are ignored.
+
+cauliflower
+cabbage
+eggplant
+carrots
+green beans
+cucumber
+eggs
+pecorino romano
+small corn tortillas
+smoked sausage
+fingerling potatoes
+red potatoes
+red onions
+yellow onions
+scallions
+mustard
+red wine vinegar
+white wine vinegar
+rice wine vinegar
+extra virgin olive oil
+bread flour
+all purpose flour
+whole wheat flour
+baking soda
+baking powder
+red lentils
+green lentils
+yellow lentils
+arborio rice
+basmati rice
+corn meal
+semolina flour
+demerara sugar
+canned tomatoes
+canned tuna
+farro
+penne rigate
+spaghetti
+orecchiette
+powdered sugar
+cumin seeds
+corriander seeds
+sweet paprika powder
+hot paprika powder
+pimenton powder
+fennel seeds
+anise seeds
+carraway seeds
+fenugreek seeds
+salt
+pepper
+dried thyme
+celery seeds
+butter
+cheddar
+buttermilk

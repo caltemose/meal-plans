@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meal Planning</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <h1>Ingredients</h1>
+        <p>Maintain the reusable list and toggle what is currently at home.</p>
+      </div>
+      <div class="header-actions">
+        <button id="importSeedButton" type="button">Import seed file</button>
+        <button id="snapshotButton" type="button">Planning snapshot</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="toolbar" aria-label="Ingredient tools">
+        <form id="addForm" class="add-form">
+          <label>
+            <span>Ingredient</span>
+            <input id="nameInput" name="name" autocomplete="off" required />
+          </label>
+          <label>
+            <span>Notes</span>
+            <input id="notesInput" name="notes" autocomplete="off" />
+          </label>
+          <button type="submit">Add</button>
+        </form>
+
+        <label class="search">
+          <span>Search</span>
+          <input id="searchInput" type="search" autocomplete="off" />
+        </label>
+      </section>
+
+      <section class="summary" aria-live="polite">
+        <span id="availableCount">0 available</span>
+        <span id="unavailableCount">0 not available</span>
+      </section>
+
+      <section class="table-wrap" aria-label="Ingredient list">
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Name</th>
+              <th>Notes</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ingredientRows"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <dialog id="snapshotDialog">
+      <form method="dialog">
+        <div class="dialog-header">
+          <h2>Planning Snapshot</h2>
+          <button value="close" aria-label="Close">x</button>
+        </div>
+      </form>
+      <textarea id="snapshotText" readonly></textarea>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
