@@ -79,6 +79,7 @@ class AppTests(unittest.TestCase):
 
             brief = build_planning_brief(rows)
 
+            self.assertIn("Create a weekly dinner meal plan", brief["markdown"])
             self.assertIn("## Standing Preferences", brief["markdown"])
             self.assertIn("- No garlic", brief["markdown"])
             self.assertIn("## Questions Before Planning", brief["markdown"])

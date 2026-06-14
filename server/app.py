@@ -160,6 +160,11 @@ def build_planning_brief(rows: list[sqlite3.Row]) -> dict:
     lines = [
         "# Weekly Planning Brief",
         "",
+        (
+            "Create a weekly dinner meal plan using the brief below. Ask any "
+            "clarifying questions needed before drafting the plan."
+        ),
+        "",
         f"Generated: {generated_at}",
         "",
         "## Standing Preferences",
@@ -184,8 +189,8 @@ def build_planning_brief(rows: list[sqlite3.Row]) -> dict:
         "",
         "## Request",
         (
-            "Ask any clarifying questions needed, then draft a weekly dinner plan "
-            "with a grocery list and notes for likely lunch leftovers."
+            "Draft a weekly dinner plan with a grocery list and notes for likely "
+            "lunch leftovers."
         ),
     ]
     return {

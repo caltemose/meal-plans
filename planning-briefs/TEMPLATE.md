@@ -1,5 +1,7 @@
 # Weekly Planning Brief: Week of YYYY-MM-DD
 
+Create a weekly dinner meal plan using the brief below. Ask any clarifying questions needed before drafting the plan.
+
 ## Standing Preferences
 
 - Mediterranean diet baseline
