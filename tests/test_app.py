@@ -2,7 +2,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from server.app import build_planning_snapshot, init_db, load_seed_names, connect
+from server.app import (
+    build_planning_brief,
+    build_planning_snapshot,
+    init_db,
+    load_seed_names,
+    connect,
+)
 
 
 class AppTests(unittest.TestCase):
@@ -53,6 +59,28 @@ class AppTests(unittest.TestCase):
             self.assertIn("- chickpeas", snapshot["markdown"])
             self.assertIn("- green lentils: Use soon", snapshot["markdown"])
             self.assertTrue(snapshot["filename"].endswith("-ingredient-snapshot.md"))
+
+    def test_planning_brief_includes_preferences_questions_and_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "test.sqlite"
+            init_db(db_path)
+            with connect(db_path) as conn:
+                conn.execute(
+                    """
+                    INSERT INTO ingredients (name, have, notes, created_at, updated_at)
+                    VALUES ('farro', 1, '', '2026-06-14T00:00:00+00:00', '2026-06-14T00:00:00+00:00')
+                    """
+                )
+                rows = conn.execute("SELECT * FROM ingredients ORDER BY name ASC").fetchall()
+
+            brief = build_planning_brief(rows)
+
+            self.assertIn("## Standing Preferences", brief["markdown"])
+            self.assertIn("- No garlic", brief["markdown"])
+            self.assertIn("## Questions Before Planning", brief["markdown"])
+            self.assertIn("## Current Ingredient Snapshot", brief["markdown"])
+            self.assertIn("- farro", brief["markdown"])
+            self.assertTrue(brief["filename"].endswith("-planning-brief.md"))
 
 
 if __name__ == "__main__":

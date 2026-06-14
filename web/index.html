@@ -15,6 +15,7 @@
       <div class="header-actions">
         <button id="importSeedButton" type="button">Import seed file</button>
         <button id="snapshotButton" type="button">Planning snapshot</button>
+        <button id="briefButton" type="button">Planning brief</button>
       </div>
     </header>
 
@@ -61,17 +62,17 @@
     <dialog id="snapshotDialog">
       <div class="dialog-header">
         <div>
-          <h2>Planning Snapshot</h2>
-          <p id="snapshotMeta"></p>
+          <h2 id="markdownDialogTitle">Planning Snapshot</h2>
+          <p id="markdownDialogMeta"></p>
         </div>
         <form method="dialog">
           <button value="close" aria-label="Close">x</button>
         </form>
       </div>
-      <textarea id="snapshotText" readonly></textarea>
+      <textarea id="markdownDialogText" readonly></textarea>
       <div class="dialog-actions">
-        <button id="copySnapshotButton" type="button" class="secondary">Copy markdown</button>
-        <button id="downloadSnapshotButton" type="button">Download markdown</button>
+        <button id="copyMarkdownButton" type="button" class="secondary">Copy markdown</button>
+        <button id="downloadMarkdownButton" type="button">Download markdown</button>
       </div>
     </dialog>
 

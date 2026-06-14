@@ -15,6 +15,17 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 WEB_DIR = ROOT / "web"
 
+STANDING_PREFERENCES = [
+    "Mediterranean diet baseline",
+    "No garlic",
+    "Avoid heavy dairy",
+    "Avoid highly processed ingredients",
+    "Dinner planning only",
+    "Plan for 2 adults",
+    "Favor meals that use what is already available",
+    "Include some meals that create lunch leftovers",
+]
+
 
 def now_iso() -> str:
     return datetime.now(UTC).replace(microsecond=0).isoformat()
@@ -130,6 +141,50 @@ def build_planning_snapshot(rows: list[sqlite3.Row]) -> dict:
     }
 
 
+def build_planning_brief(rows: list[sqlite3.Row]) -> dict:
+    snapshot = build_planning_snapshot(rows)
+    generated_at = snapshot["generatedAt"]
+    date_slug = generated_at[:10]
+    lines = [
+        "# Weekly Planning Brief",
+        "",
+        f"Generated: {generated_at}",
+        "",
+        "## Standing Preferences",
+        *(f"- {preference}" for preference in STANDING_PREFERENCES),
+        "",
+        "## This Week",
+        "- Number of dinners:",
+        "- Ingredients to use soon:",
+        "- Ingredients in abundance:",
+        "- Schedule constraints:",
+        "- Cuisine/mood preferences:",
+        "- Leftover goals:",
+        "",
+        "## Questions Before Planning",
+        "- Are there any ingredients with limited quantities?",
+        "- Are there any nights that need especially fast meals?",
+        "- Are there any meals or cuisines to avoid this week?",
+        "",
+        "## Current Ingredient Snapshot",
+        "",
+        snapshot["markdown"].strip(),
+        "",
+        "## Request",
+        (
+            "Ask any clarifying questions needed, then draft a weekly dinner plan "
+            "with a grocery list and notes for likely lunch leftovers."
+        ),
+    ]
+    return {
+        "available": snapshot["available"],
+        "unavailable": snapshot["unavailable"],
+        "generatedAt": generated_at,
+        "filename": f"{date_slug}-planning-brief.md",
+        "markdown": "\n".join(lines).strip() + "\n",
+    }
+
+
 class MealPlanningHandler(BaseHTTPRequestHandler):
     db_path: Path
     seed_path: Path
@@ -159,6 +214,9 @@ class MealPlanningHandler(BaseHTTPRequestHandler):
             return
         if parsed.path == "/api/planning-snapshot":
             self.handle_planning_snapshot()
+            return
+        if parsed.path == "/api/planning-brief":
+            self.handle_planning_brief()
             return
         self.serve_static(parsed.path)
 
@@ -325,6 +383,11 @@ class MealPlanningHandler(BaseHTTPRequestHandler):
         with connect(self.db_path) as conn:
             rows = conn.execute("SELECT * FROM ingredients ORDER BY name ASC").fetchall()
         self.send_json(build_planning_snapshot(rows))
+
+    def handle_planning_brief(self) -> None:
+        with connect(self.db_path) as conn:
+            rows = conn.execute("SELECT * FROM ingredients ORDER BY name ASC").fetchall()
+        self.send_json(build_planning_brief(rows))
 
     def serve_static(self, path: str) -> None:
         if path in {"", "/"}:

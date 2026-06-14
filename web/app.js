@@ -7,16 +7,18 @@ const availableCount = document.querySelector("#availableCount");
 const unavailableCount = document.querySelector("#unavailableCount");
 const importSeedButton = document.querySelector("#importSeedButton");
 const snapshotButton = document.querySelector("#snapshotButton");
+const briefButton = document.querySelector("#briefButton");
 const snapshotDialog = document.querySelector("#snapshotDialog");
-const snapshotMeta = document.querySelector("#snapshotMeta");
-const snapshotText = document.querySelector("#snapshotText");
-const copySnapshotButton = document.querySelector("#copySnapshotButton");
-const downloadSnapshotButton = document.querySelector("#downloadSnapshotButton");
+const markdownDialogTitle = document.querySelector("#markdownDialogTitle");
+const markdownDialogMeta = document.querySelector("#markdownDialogMeta");
+const markdownDialogText = document.querySelector("#markdownDialogText");
+const copyMarkdownButton = document.querySelector("#copyMarkdownButton");
+const downloadMarkdownButton = document.querySelector("#downloadMarkdownButton");
 const toast = document.querySelector("#toast");
 
 let ingredients = [];
 let searchTimer = null;
-let currentSnapshot = null;
+let currentMarkdownArtifact = null;
 
 async function api(path, options = {}) {
   const response = await fetch(path, {
@@ -198,40 +200,54 @@ importSeedButton.addEventListener("click", async () => {
   }
 });
 
+function showMarkdownArtifact(title, artifact) {
+  currentMarkdownArtifact = artifact;
+  markdownDialogTitle.textContent = title;
+  markdownDialogMeta.textContent = `${artifact.available.length} available, ${artifact.unavailable.length} not available`;
+  markdownDialogText.value = artifact.markdown;
+  snapshotDialog.showModal();
+}
+
 snapshotButton.addEventListener("click", async () => {
   try {
     const snapshot = await api("/api/planning-snapshot");
-    currentSnapshot = snapshot;
-    snapshotMeta.textContent = `${snapshot.available.length} available, ${snapshot.unavailable.length} not available`;
-    snapshotText.value = snapshot.markdown;
-    snapshotDialog.showModal();
+    showMarkdownArtifact("Planning Snapshot", snapshot);
   } catch (error) {
     showToast(error.message);
   }
 });
 
-copySnapshotButton.addEventListener("click", async () => {
+briefButton.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(snapshotText.value);
-    showToast("Snapshot copied");
+    const brief = await api("/api/planning-brief");
+    showMarkdownArtifact("Planning Brief", brief);
   } catch (error) {
-    snapshotText.select();
-    showToast("Select and copy the snapshot text");
+    showToast(error.message);
   }
 });
 
-downloadSnapshotButton.addEventListener("click", () => {
-  if (!currentSnapshot) {
+copyMarkdownButton.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(markdownDialogText.value);
+    showToast("Markdown copied");
+  } catch (error) {
+    markdownDialogText.select();
+    showToast("Select and copy the markdown text");
+  }
+});
+
+downloadMarkdownButton.addEventListener("click", () => {
+  if (!currentMarkdownArtifact) {
     return;
   }
-  const blob = new Blob([currentSnapshot.markdown], { type: "text/markdown" });
+  const blob = new Blob([currentMarkdownArtifact.markdown], { type: "text/markdown" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = currentSnapshot.filename;
+  link.download = currentMarkdownArtifact.filename;
   link.click();
   URL.revokeObjectURL(url);
-  showToast("Snapshot downloaded");
+  showToast("Markdown downloaded");
 });
 
 loadIngredients().catch((error) => showToast(error.message));

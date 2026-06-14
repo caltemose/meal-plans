@@ -54,6 +54,16 @@ The snapshot includes:
 
 From the dialog you can copy the markdown into a planning conversation or download it as a dated `.md` file.
 
+## Planning Brief
+
+Use `Planning brief` in the app to generate a fuller meal-planning prompt. It combines:
+
+- standing preferences
+- weekly planning questions
+- current ingredient snapshot
+
+Copy the brief into a planning conversation when you are ready to build a weekly dinner plan.
+
 ## Meal Plans
 
 Use `meal-plans/TEMPLATE.md` as the starting format for weekly dinner plans.
