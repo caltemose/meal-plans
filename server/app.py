@@ -141,6 +141,18 @@ def build_planning_snapshot(rows: list[sqlite3.Row]) -> dict:
     }
 
 
+def build_available_ingredients_markdown(rows: list[sqlite3.Row]) -> str:
+    available = [row["name"] for row in rows if row["have"]]
+    notes = [f"- {row['name']}: {row['notes']}" for row in rows if row["have"] and row["notes"]]
+    lines = [
+        "## Available Ingredients",
+        *(f"- {name}" for name in available),
+    ]
+    if notes:
+        lines.extend(["", "## Notes", *notes])
+    return "\n".join(lines).strip()
+
+
 def build_planning_brief(rows: list[sqlite3.Row]) -> dict:
     snapshot = build_planning_snapshot(rows)
     generated_at = snapshot["generatedAt"]
@@ -166,9 +178,9 @@ def build_planning_brief(rows: list[sqlite3.Row]) -> dict:
         "- Are there any nights that need especially fast meals?",
         "- Are there any meals or cuisines to avoid this week?",
         "",
-        "## Current Ingredient Snapshot",
+        "## Available Ingredients",
         "",
-        snapshot["markdown"].strip(),
+        build_available_ingredients_markdown(rows).removeprefix("## Available Ingredients").strip(),
         "",
         "## Request",
         (
@@ -178,7 +190,7 @@ def build_planning_brief(rows: list[sqlite3.Row]) -> dict:
     ]
     return {
         "available": snapshot["available"],
-        "unavailable": snapshot["unavailable"],
+        "unavailable": [],
         "generatedAt": generated_at,
         "filename": f"{date_slug}-planning-brief.md",
         "markdown": "\n".join(lines).strip() + "\n",

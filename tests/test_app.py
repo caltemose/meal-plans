@@ -60,16 +60,20 @@ class AppTests(unittest.TestCase):
             self.assertIn("- green lentils: Use soon", snapshot["markdown"])
             self.assertTrue(snapshot["filename"].endswith("-ingredient-snapshot.md"))
 
-    def test_planning_brief_includes_preferences_questions_and_snapshot(self):
+    def test_planning_brief_includes_preferences_questions_and_available_ingredients(self):
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "test.sqlite"
             init_db(db_path)
             with connect(db_path) as conn:
-                conn.execute(
+                conn.executemany(
                     """
                     INSERT INTO ingredients (name, have, notes, created_at, updated_at)
-                    VALUES ('farro', 1, '', '2026-06-14T00:00:00+00:00', '2026-06-14T00:00:00+00:00')
-                    """
+                    VALUES (?, ?, ?, '2026-06-14T00:00:00+00:00', '2026-06-14T00:00:00+00:00')
+                    """,
+                    [
+                        ("farro", 1, ""),
+                        ("chickpeas", 0, ""),
+                    ],
                 )
                 rows = conn.execute("SELECT * FROM ingredients ORDER BY name ASC").fetchall()
 
@@ -78,8 +82,10 @@ class AppTests(unittest.TestCase):
             self.assertIn("## Standing Preferences", brief["markdown"])
             self.assertIn("- No garlic", brief["markdown"])
             self.assertIn("## Questions Before Planning", brief["markdown"])
-            self.assertIn("## Current Ingredient Snapshot", brief["markdown"])
+            self.assertIn("## Available Ingredients", brief["markdown"])
             self.assertIn("- farro", brief["markdown"])
+            self.assertNotIn("- chickpeas", brief["markdown"])
+            self.assertEqual(brief["unavailable"], [])
             self.assertTrue(brief["filename"].endswith("-planning-brief.md"))
 
 

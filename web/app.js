@@ -203,7 +203,11 @@ importSeedButton.addEventListener("click", async () => {
 function showMarkdownArtifact(title, artifact) {
   currentMarkdownArtifact = artifact;
   markdownDialogTitle.textContent = title;
-  markdownDialogMeta.textContent = `${artifact.available.length} available, ${artifact.unavailable.length} not available`;
+  if (title === "Planning Brief") {
+    markdownDialogMeta.textContent = `${artifact.available.length} available included`;
+  } else {
+    markdownDialogMeta.textContent = `${artifact.available.length} available, ${artifact.unavailable.length} not available`;
+  }
   markdownDialogText.value = artifact.markdown;
   snapshotDialog.showModal();
 }

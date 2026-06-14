@@ -20,9 +20,9 @@
 - Cuisine/mood preferences:
 - Leftover goals:
 
-## Current Ingredient Snapshot
+## Available Ingredients
 
-Paste the current ingredient snapshot here.
+Paste the available ingredients from the current planning brief here.
 
 ## Questions Before Planning
 
